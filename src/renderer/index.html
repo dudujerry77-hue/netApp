@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D-Link Smart Monitor</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">DL</div>
+        <div>
+          <h1>D-Link Smart Monitor</h1>
+          <p>DWR-M922 dashboard</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard sections">
+        <button class="nav-item active" data-section="overview">Overview</button>
+        <button class="nav-item" data-section="devices">Devices</button>
+        <button class="nav-item" data-section="analytics">Analytics</button>
+        <button class="nav-item" data-section="network">Network</button>
+        <button class="nav-item" data-section="settings">Settings</button>
+      </nav>
+
+      <div class="health-panel">
+        <span>Network Health</span>
+        <strong id="healthScore">--</strong>
+        <div class="health-track"><div id="healthBar"></div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Live router telemetry</p>
+          <h2 id="pageTitle">Overview</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="speedTestButton" title="Run speed test">Speed</button>
+          <button class="icon-button danger" id="rebootButton" title="Reboot router">Reboot</button>
+          <button class="icon-button" id="exportButton" title="Export report">PDF</button>
+        </div>
+      </header>
+
+      <section class="dashboard-section active" id="overview">
+        <div class="status-grid">
+          <article class="metric-card">
+            <span>Signal</span>
+            <strong id="signalPercent">--%</strong>
+            <p id="signalQuality">LTE signal</p>
+          </article>
+          <article class="metric-card">
+            <span>Network Health</span>
+            <strong id="networkHealthPercent">--%</strong>
+            <p id="networkHealthGrade">Weighted quality score</p>
+          </article>
+          <article class="metric-card">
+            <span>Data Remaining</span>
+            <strong id="dataRemainingTop">-- GB</strong>
+            <p id="dataRemainingMb">-- MB left</p>
+          </article>
+          <article class="metric-card">
+            <span>Download</span>
+            <strong id="downloadSpeed">-- Mbps</strong>
+            <p>Current throughput</p>
+          </article>
+          <article class="metric-card">
+            <span>Upload</span>
+            <strong id="uploadSpeed">-- Mbps</strong>
+            <p>Current throughput</p>
+          </article>
+          <article class="metric-card">
+            <span>Ping</span>
+            <strong id="pingMetric">-- ms</strong>
+            <p id="jitterLossMetric">Jitter -- ms / Loss --%</p>
+          </article>
+        </div>
+
+        <div class="content-grid two-column">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Connected Devices</h3>
+                <p>Live clients and bandwidth usage</p>
+              </div>
+              <span id="overviewDeviceCount" class="pill">0 devices</span>
+            </div>
+            <div id="activeDevices" class="rank-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Data Usage Chart</h3>
+                <p>Daily consumption by hour</p>
+              </div>
+            </div>
+            <canvas id="dailyChart" height="130"></canvas>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Signal History Graph</h3>
+                <p>Signal and live bandwidth trend</p>
+              </div>
+            </div>
+            <canvas id="signalChart" height="130"></canvas>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Network Diagnostics</h3>
+                <p>Why internet may feel slow</p>
+              </div>
+            </div>
+            <div id="diagnosticsList" class="diagnostics-list"></div>
+          </article>
+        </div>
+
+        <div class="content-grid two-column">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Data Balance</h3>
+                <p>Plan balance, usage, and estimated days remaining</p>
+              </div>
+            </div>
+            <div class="data-balance">
+              <div class="data-ring" id="dataRing" style="--progress:0">
+                <div>
+                  <strong id="dataRemainingRing">--</strong>
+                  <span>GB left</span>
+                </div>
+              </div>
+              <div class="data-stats">
+                <div><span>Total plan</span><strong id="dataTotal">-- GB</strong></div>
+                <div><span>Used data</span><strong id="dataUsed">-- GB</strong></div>
+                <div><span>Remaining</span><strong id="dataRemainingDetail">-- GB</strong></div>
+                <div><span>Days left</span><strong id="daysRemaining">--</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>LTE Quality Details</h3>
+                <p>Health score inputs</p>
+              </div>
+              <span id="internetStatus" class="pill">Checking</span>
+            </div>
+            <p id="wanAddress">WAN --</p>
+            <div class="lte-grid">
+              <div><span>Signal dBm</span><strong id="signalDbm">-- dBm</strong></div>
+              <div><span>RSRP</span><strong id="rsrp">-- dBm</strong></div>
+              <div><span>RSRQ</span><strong id="rsrq">-- dB</strong></div>
+              <div><span>SINR</span><strong id="sinr">-- dB</strong></div>
+              <div><span>Band</span><strong id="band">--</strong></div>
+              <div><span>Packet loss</span><strong id="packetLoss">--%</strong></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Notifications</h3>
+                <p>Recent network events</p>
+              </div>
+            </div>
+            <div id="notifications" class="notification-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Live Bandwidth</h3>
+                <p>Updated every 3 seconds</p>
+              </div>
+            </div>
+            <canvas id="bandwidthChart" height="130"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" id="devices">
+        <article class="panel full-span">
+          <div class="panel-header">
+            <div>
+              <h3>Connected Devices</h3>
+              <p>Manage access, limits, and names</p>
+            </div>
+            <span id="deviceCount" class="pill">0 devices</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Device</th>
+                  <th>IP Address</th>
+                  <th>MAC Address</th>
+                  <th>Connected</th>
+                  <th>Bandwidth</th>
+                  <th>Limits</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="devicesTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="dashboard-section" id="analytics">
+        <div class="content-grid two-column">
+          <article class="panel">
+            <div class="panel-header"><h3>Daily Usage</h3></div>
+            <canvas id="dailyDetailChart" height="120"></canvas>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><h3>Weekly Usage</h3></div>
+            <canvas id="weeklyChart" height="120"></canvas>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><h3>Monthly Usage</h3></div>
+            <canvas id="monthlyChart" height="120"></canvas>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><h3>Data Consumption Report</h3></div>
+            <div id="reportSummary" class="report-summary"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" id="network">
+        <div class="content-grid two-column">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>WiFi Sharing</h3>
+                <p>Scan to join the primary network</p>
+              </div>
+            </div>
+            <div class="qr-box">
+              <canvas id="wifiQr" width="180" height="180"></canvas>
+              <div>
+                <strong id="wifiSsidLabel">D-Link_DWR-M922</strong>
+                <p>QR code updates when WiFi settings change.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Guest Network</h3>
+                <p>Temporary internet access controls</p>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <span>Enable guest WiFi</span>
+              <input type="checkbox" id="guestToggle">
+            </label>
+            <div class="form-grid">
+              <label>Guest SSID<input id="guestSsid" type="text" placeholder="D-Link Guest"></label>
+              <label>Password<input id="guestPassword" type="password" placeholder="Guest password"></label>
+            </div>
+            <button class="primary-button" id="saveGuestButton">Save Guest Network</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" id="settings">
+        <article class="panel full-span">
+          <div class="panel-header">
+            <div>
+              <h3>Router Settings</h3>
+              <p>Stored locally on this computer</p>
+            </div>
+          </div>
+          <div class="form-grid settings-form">
+            <label>Router URL<input id="routerUrl" type="url"></label>
+            <label>Username<input id="username" type="text"></label>
+            <label>Password<input id="password" type="password"></label>
+            <label>Signal alert limit (%)<input id="signalAlertLimit" type="number" min="1" max="100"></label>
+            <label>Poor health alert (%)<input id="poorHealthThreshold" type="number" min="1" max="100"></label>
+            <label>Total data plan (GB)<input id="dataPlanGb" type="number" min="1" step="0.1"></label>
+            <label>Low data warning (GB)<input id="lowDataThresholdGb" type="number" min="0" step="0.1"></label>
+            <label>WiFi SSID<input id="wifiSsid" type="text"></label>
+            <label>WiFi Password<input id="wifiPassword" type="password"></label>
+          </div>
+          <div class="settings-toggles">
+            <label class="toggle-row"><span>Run in background</span><input id="runInBackground" type="checkbox"></label>
+            <label class="toggle-row"><span>Auto-start with Windows</span><input id="autoStart" type="checkbox"></label>
+          </div>
+          <button class="primary-button" id="saveSettingsButton">Save Settings</button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="../../node_modules/chart.js/dist/chart.umd.js"></script>
+  <script src="../../node_modules/qrcode/build/qrcode.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
